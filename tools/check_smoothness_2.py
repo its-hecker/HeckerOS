@@ -36,7 +36,8 @@ def check_source():
     assert "\n    private static final long FRAME_DELAY_MS = 50;" in battery
     assert "!isVisible()" in battery
     product = source("rom/common.mk")
-    assert "PRODUCT_DEXPREOPT_SPEED_APPS += SystemUI HeckerLauncher HeckerSuite" in product
+    # Hecker Launcher is retired, so it must not be listed here again.
+    assert "PRODUCT_DEXPREOPT_SPEED_APPS += SystemUI HeckerSuite\n" in product
     assert "supports_background_blur?=1" in product
     print("PASS: launcher, QS, GameSpace, animation lifecycles, ART product")
 

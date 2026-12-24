@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="capture_signature_title">Совместимость подписей приложений</string>
+    <string name="capture_signature_summary">Выберите установленные пользовательские приложения, которые смогут принимать обновления, подписанные другим ключом. Это касается только выбранных приложений; обычная проверка целостности APK остаётся включённой.</string>
+    <string name="capture_signature_warning">Если разрешить для %1$s обновление с другой подписью, новая версия получит доступ к имеющимся данным этого приложения. Выбирайте только доверенные тестовые APK.</string>
+    <string name="capture_signature_confirm">Разрешить для приложения</string>
+    <string name="capture_signature_search">Поиск пользовательских приложений</string>
+    <string name="capture_signature_loading">Загрузка установленных приложений…</string>
+    <string name="capture_signature_empty">Подходящих пользовательских приложений нет</string>
+    <string name="capture_signature_enabled">Совместимость включена</string>
+    <string name="capture_signature_disabled">Обычная проверка подписи</string>
+</resources>
