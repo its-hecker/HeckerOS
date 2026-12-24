@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Landscape uses the split shade: quick settings on one side, notifications on the other. -->
+    <bool name="config_use_split_notification_shade">true</bool>
+</resources>
