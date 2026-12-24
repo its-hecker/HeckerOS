@@ -214,27 +214,15 @@ class BuiltOutputTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "hecker-netlab-lan"):
                 check_suite(root, output)
             helper.chmod(0o755)
-            with self.assertRaisesRegex(ValueError, "HeckerLauncher.apk"):
-                check_suite(root, output)
-            launcher = output / "system_ext/priv-app/HeckerLauncher/HeckerLauncher.apk"
-            launcher.parent.mkdir(parents=True)
-            launcher.write_bytes(b"launcher fixture")
-            with self.assertRaisesRegex(ValueError, "Launcher permission"):
-                check_suite(root, output)
-            launcher_source = original.parent / "privapp-permissions-hecker-launcher.xml"
-            launcher_source.write_text("<permissions />")
-            misplaced = output / "product/etc/permissions/privapp-permissions-hecker-launcher.xml"
-            misplaced.parent.mkdir(parents=True)
-            misplaced.write_bytes(launcher_source.read_bytes())
-            with self.assertRaisesRegex(ValueError, "Launcher permission"):
-                check_suite(root, output)
-            launcher_allowlist = output / "system_ext/etc/permissions/privapp-permissions-hecker-launcher.xml"
-            launcher_allowlist.write_text("<wrong />")
-            with self.assertRaisesRegex(ValueError, "Launcher permission"):
-                check_suite(root, output)
-            launcher_allowlist.write_bytes(launcher_source.read_bytes())
             with patch("check_built_output.check_vpn"):
                 check_suite(root, output)
+            # Pixel Launcher is the only launcher: a leftover Hecker Launcher must fail the build check.
+            stale = output / "system_ext/priv-app/HeckerLauncher/HeckerLauncher.apk"
+            stale.parent.mkdir(parents=True)
+            stale.write_bytes(b"retired launcher fixture")
+            with patch("check_built_output.check_vpn"):
+                with self.assertRaisesRegex(ValueError, "retired HeckerLauncher"):
+                    check_suite(root, output)
 
     def test_vpn_requires_the_controller_and_all_runtime_files(self):
         with tempfile.TemporaryDirectory() as directory:

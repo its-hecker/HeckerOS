@@ -12,7 +12,7 @@ PRODUCT_PRODUCT_PROPERTIES += \
 $(call inherit-product, vendor/hecker/floral/suite/suite.mk)
 # Ahead-of-time compile only core, frequently visible UI; keep ordinary apps
 # profile-guided to avoid an oversized system image.
-PRODUCT_DEXPREOPT_SPEED_APPS += SystemUI HeckerLauncher HeckerSuite
+PRODUCT_DEXPREOPT_SPEED_APPS += SystemUI HeckerSuite
 
 $(call inherit-product, vendor/hecker/floral/suite/themes/themes.mk)
 $(call inherit-product, vendor/hecker/floral/suite/fonts/google-sans-cyrillic/fonts.mk)

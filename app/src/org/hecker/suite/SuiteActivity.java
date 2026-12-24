@@ -78,10 +78,9 @@ public final class SuiteActivity extends Activity {
                 tile(R.string.headphones_title,R.string.headphones_summary,R.drawable.ic_headphones,v->open("HeadphonesActivity")));
         addRow(tile(R.string.ir_title,R.string.ir_summary,R.drawable.ic_face_unlock,v->open("InfraredCameraActivity")),
                 tile(R.string.capture_title,R.string.capture_summary,R.drawable.ic_qs,v->open("CaptureSettingsActivity")));
-        addRow(tile(R.string.launcher_title,R.string.launcher_summary,R.drawable.ic_launcher_enhanced,v->open("LauncherSettingsActivity")),
-                tile(R.string.netlab_title,R.string.netlab_summary,R.drawable.ic_netlab,v->open("NetworkLabActivity")));
-        addRow(tile(R.string.vpn_title,R.string.vpn_summary,R.drawable.ic_vpn,v->open("HeckerVpnActivity")),
-                tile(R.string.spoofing_title,R.string.spoofing_summary,R.drawable.ic_spoofing,v->openSpoofing()));
+        addRow(tile(R.string.netlab_title,R.string.netlab_summary,R.drawable.ic_netlab,v->open("NetworkLabActivity")),
+                tile(R.string.vpn_title,R.string.vpn_summary,R.drawable.ic_vpn,v->open("HeckerVpnActivity")));
+        addRow(tile(R.string.spoofing_title,R.string.spoofing_summary,R.drawable.ic_spoofing,v->openSpoofing()), null);
         if ("coral".equals(android.os.Build.DEVICE) || "flame".equals(android.os.Build.DEVICE)) {
             addRow(tile(R.string.sensor_recovery_title,R.string.sensor_recovery_summary,R.drawable.ic_motion_sense,
                             v -> open("SensorRecoveryActivity")),
