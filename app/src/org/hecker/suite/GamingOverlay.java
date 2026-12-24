@@ -323,7 +323,11 @@ final class GamingOverlay {
         draggable(drag,shell,p,"panel",false);
         shell.addView(drag,new LinearLayout.LayoutParams(-1,dp(28)));
         content=new ScrollView(c); content.setFillViewport(false); content.setVerticalScrollBarEnabled(false); content.setHorizontalScrollBarEnabled(false);
-        shell.addView(content,new LinearLayout.LayoutParams(-1,0,1));
+        // A slim draggable bar beside the tiles lets the page be scrolled without swiping over the buttons.
+        LinearLayout body=new LinearLayout(c); body.setOrientation(LinearLayout.HORIZONTAL);
+        body.addView(content,new LinearLayout.LayoutParams(0,-1,1));
+        body.addView(new GamingScrollBar(c,content),new LinearLayout.LayoutParams(dp(16),-1));
+        shell.addView(body,new LinearLayout.LayoutParams(-1,0,1));
         showPage(); buildDock(shell); buildResizeGrip(shell);
         try {
             wm.addView(shell, p); panel=shell; panelParams=p; shell.requestFocus();
