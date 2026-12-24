@@ -94,6 +94,13 @@
         </service>
         <service android:name=".GamingRecordingService" android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+        <service android:name=".GamingDanmakuService" android:exported="false"
+            android:label="@string/gaming_danmaku_service"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
         <receiver android:name=".AppearanceBootReceiver" android:exported="false" android:directBootAware="true">
             <intent-filter>
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />

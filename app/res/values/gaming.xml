@@ -94,6 +94,11 @@
     <string name="gaming_floating_menu">Floating menu</string>
     <string name="gaming_system_monitor">System monitor</string>
     <string name="gaming_booster_settings">Game Booster settings</string>
+    <string name="gaming_danmaku">Danmaku</string>
+    <string name="gaming_danmaku_service">Game Space danmaku notifications</string>
+    <string name="gaming_danmaku_access">Allow notification access for Game Space danmaku, then turn Danmaku on again.</string>
+    <string name="gaming_autohide_icon">Auto-hide icon</string>
+    <string name="gaming_handle_show">Show Game Space button</string>
     <string name="gaming_bypass">Pause USB charging when gaming</string>
     <string name="gaming_bypass_off">Off</string>
     <string name="gaming_bypass_on">On</string>

@@ -9,6 +9,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -48,6 +49,7 @@ public final class GamingService extends Service implements GamingOverlay.Action
     private ActivityManager am;private WindowManager wm;private GamingOverlay overlay;
     private int gameTask=-1,fpsTask=-1,catalogGeneration;
     private String gamePackage;
+    private static volatile GamingService current;
     private int modeGeneration,currentMode=1;
     private boolean modePending;
     private final boolean[] supportedModes=new boolean[4];
@@ -56,7 +58,7 @@ public final class GamingService extends Service implements GamingOverlay.Action
     private void refreshOverlay(){
         if(destroyed||!active)return;
         if(rebuildOverlay){rebuildOverlay=false;overlay.restyle();}else overlay.refresh();
-        syncFps();focusState(GamingPrefs.get(this).getBoolean("focus",false));sampleSession();updateStatus();
+        syncFps();focusState(GamingPrefs.get(this).getBoolean("focus",false));danmakuState(danmakuEnabled());sampleSession();updateStatus();
     }
     private boolean active,brightnessChanged,stateRegistered,packagesRegistered,destroyed;
     private GamingTaskObserver taskObserver;
@@ -78,7 +80,7 @@ public final class GamingService extends Service implements GamingOverlay.Action
         catch(RuntimeException e){Log.w("HeckerGaming","Could not start dashboard",e);Toast.makeText(c,R.string.gaming_unavailable,Toast.LENGTH_LONG).show();}
     }
     @Override public void onCreate(){
-        super.onCreate();am=getSystemService(ActivityManager.class);wm=getSystemService(WindowManager.class);
+        super.onCreate();current=this;am=getSystemService(ActivityManager.class);wm=getSystemService(WindowManager.class);
         NotificationManager notifications=getSystemService(NotificationManager.class);
         notifications.createNotificationChannel(new NotificationChannel(CHANNEL,getString(R.string.gaming_monitor),NotificationManager.IMPORTANCE_LOW));
         startForeground(31,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -86,7 +88,7 @@ public final class GamingService extends Service implements GamingOverlay.Action
         GamingPrefs.initializeShortcuts(this);
         GamingPrefs.get(this).registerOnSharedPreferenceChangeListener(this);
         // Clear only this target-37 app's implicit DND rule after a restart.
-        focusState(false);
+        focusState(false);danmakuState(false);
         try{
             taskObserver=new GamingTaskObserver(()->main.post(this::taskChanged));
             IntentFilter filter=new IntentFilter(Intent.ACTION_SCREEN_OFF);filter.addAction(Intent.ACTION_SCREEN_ON);filter.addAction(Intent.ACTION_USER_PRESENT);filter.addAction(Intent.ACTION_BATTERY_CHANGED);
@@ -163,13 +165,13 @@ public final class GamingService extends Service implements GamingOverlay.Action
     }
     private void activate(){
         if(!active){overlay.show();active=true;loadModes();getSystemService(NotificationManager.class).notify(31,notification());}
-        focusState(GamingPrefs.get(this).getBoolean("focus",false));syncFps();sampleSession();updateStatus();
+        focusState(GamingPrefs.get(this).getBoolean("focus",false));danmakuState(danmakuEnabled());syncFps();sampleSession();updateStatus();
     }
     private void pause(){
         boolean wasActive=active;active=false;
         if(wasActive){modeGeneration++;modePending=false;}
         if(wasActive){sessionGeneration++;bypass=-1;worker.execute(session::end);}
-        if(overlay!=null)overlay.hide();stopFps();focusState(false);
+        if(overlay!=null)overlay.hide();stopFps();focusState(false);danmakuState(false);
         if(brightnessChanged){try{GamingPlatform.brightness(this,Float.NaN);}catch(ReflectiveOperationException|RuntimeException ignored){}brightnessChanged=false;sessionBrightness=Float.NaN;}
         if(GamingRecordingService.recording&&SystemClock.elapsedRealtime()>=recordGrace)stopService(new Intent(this,GamingRecordingService.class));
         if(wasActive)getSystemService(NotificationManager.class).notify(31,notification());
@@ -224,9 +226,50 @@ public final class GamingService extends Service implements GamingOverlay.Action
     @Override public boolean modeSupported(int mode){return !modePending&&mode>=1&&mode<=3&&supportedModes[mode];}
     @Override public int bypassState(){return bypass;}
     @Override public void toggle(String key){
-        if(!Set.of("block_navigation","block_edge","block_assistant","block_brightness","bypass","fps").contains(key))return;
-        GamingPrefs.get(this).edit().putBoolean(key,!GamingPrefs.get(this).getBoolean(key,key.equals("fps"))).apply();
+        if(!Set.of("block_navigation","block_edge","block_assistant","block_brightness","bypass","fps","danmaku","autohide_handle").contains(key))return;
+        boolean enable=!GamingPrefs.get(this).getBoolean(key,key.equals("fps")||key.equals("autohide_handle"));
+        if(key.equals("danmaku")&&enable&&!GamingDanmakuService.hasAccess(this)){
+            // One-time grant: the listener only forwards text to the non-touchable overlay.
+            overlay.closePanel();toast(getString(R.string.gaming_danmaku_access));
+            try{startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                    .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,new ComponentName(this,GamingDanmakuService.class).flattenToString())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));}
+            catch(RuntimeException e){try{startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));}catch(RuntimeException ignored){toast(getString(R.string.gaming_unavailable));}}
+            return;
+        }
+        GamingPrefs.get(this).edit().putBoolean(key,enable).apply();
         sampleSession();
+    }
+    private boolean danmakuEnabled(){return GamingPrefs.get(this).getBoolean("danmaku",false)&&GamingDanmakuService.hasAccess(this);}
+    /** Danmaku shows notifications as a non-touchable overlay, so the normal heads-up is paused only while it is on. */
+    private void danmakuState(boolean wanted){
+        SharedPreferences prefs=GamingPrefs.get(this);boolean applied=prefs.getBoolean("danmaku_applied",false);
+        if(applied==wanted)return;android.content.ContentResolver resolver=getContentResolver();
+        try{
+            if(wanted){
+                int previous=Settings.Global.getInt(resolver,"heads_up_notifications_enabled",1);
+                prefs.edit().putInt("danmaku_headsup",previous).putBoolean("danmaku_applied",true).apply();
+                Settings.Global.putInt(resolver,"heads_up_notifications_enabled",0);
+            }else{
+                Settings.Global.putInt(resolver,"heads_up_notifications_enabled",prefs.getInt("danmaku_headsup",1));
+                prefs.edit().putBoolean("danmaku_applied",false).apply();
+            }
+        }catch(SecurityException e){Log.w("HeckerGaming","Heads-up setting is not writable",e);prefs.edit().putBoolean("danmaku_applied",false).apply();}
+    }
+    /** Called by the notification listener; forwards a line only while a game session is active. */
+    static void danmaku(CharSequence label,CharSequence message,String packageName){
+        GamingService service=current;
+        if(service!=null)service.main.post(()->service.showDanmaku(label,message,packageName));
+    }
+    static boolean danmakuWanted(Context c){
+        GamingService service=current;
+        return service!=null&&service.active&&GamingPrefs.get(c).getBoolean("danmaku",false);
+    }
+    private void showDanmaku(CharSequence label,CharSequence message,String packageName){
+        if(destroyed||!active||overlay==null||!GamingPrefs.get(this).getBoolean("danmaku",false))return;
+        // The game's own notifications stay in the game.
+        if(packageName!=null&&packageName.equals(gamePackage))return;
+        overlay.danmaku(label,message);
     }
     @Override public android.graphics.drawable.Drawable gameIcon(){
         try{return getPackageManager().getApplicationIcon(gamePackage);}catch(android.content.pm.PackageManager.NameNotFoundException|RuntimeException e){return getDrawable(R.drawable.ic_gaming);}
@@ -302,18 +345,18 @@ public final class GamingService extends Service implements GamingOverlay.Action
     @Override public int brightnessLevel(){return Float.isFinite(sessionBrightness)?Math.round(sessionBrightness*255):Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS,128);}
     @Override public void brightness(float brightness){try{GamingPlatform.brightness(this,brightness);brightnessChanged=true;sessionBrightness=brightness;}catch(ReflectiveOperationException|RuntimeException e){toast(getString(R.string.gaming_unavailable));}}
     @Override public void onSharedPreferenceChanged(SharedPreferences prefs,String key){
-        if(destroyed||key==null||key.startsWith("hud_")||key.startsWith("panel_")||key.startsWith("handle_")||key.startsWith("profile_")||key.equals("focus_applied"))return;
+        if(destroyed||key==null||key.startsWith("hud_")||key.startsWith("panel_")||key.startsWith("handle_")||key.startsWith("profile_")||key.equals("focus_applied")||key.equals("danmaku_applied")||key.equals("danmaku_headsup"))return;
         if(key.equals("enabled")&&!GamingPrefs.enabled(this)){stopSelf();return;}
         if(key.equals("added")||key.equals("excluded")||key.equals("automatic"))loadCatalog();
         else if(active){
-            rebuildOverlay|=key.equals("left")||key.equals("fps");
+            rebuildOverlay|=key.equals("left")||key.equals("fps")||key.equals("autohide_handle");
             main.removeCallbacks(refreshOverlay);main.post(refreshOverlay);
         }
     }
     @Override public void onConfigurationChanged(Configuration config){super.onConfigurationChanged(config);if(active){overlay.restyle();updateStatus();}}
     @Override public void onTaskRemoved(Intent i){if(GamingPrefs.enabled(this))super.onTaskRemoved(i);else stopSelf();}
     @Override public void onDestroy(){
-        destroyed=true;catalogGeneration++;recordGrace=0;main.removeCallbacksAndMessages(null);pause();
+        destroyed=true;if(current==this)current=null;catalogGeneration++;recordGrace=0;main.removeCallbacksAndMessages(null);pause();
         if(taskObserver!=null)try{taskObserver.close();}catch(RuntimeException ignored){}
         if(stateRegistered)unregisterReceiver(state);if(packagesRegistered)unregisterReceiver(packages);
         GamingPrefs.get(this).unregisterOnSharedPreferenceChangeListener(this);worker.shutdown();stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();

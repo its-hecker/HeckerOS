@@ -57,6 +57,16 @@ final class GamingOverlay {
     private boolean visible, open, captureHidden;
     private List<GamingCatalog.App> picker;
     private final Runnable unlock = this::unlock;
+    // Auto-hide: the floating shortcut rests as a small edge arrow and expands when tapped.
+    private View handleIcon, handleArrow;
+    private WindowManager.LayoutParams handleParams;
+    private boolean handleCollapsed;
+    private final Runnable collapseHandle = () -> setHandleCollapsed(true);
+    // Danmaku: a non-touchable, non-focusable layer that scrolls notification lines across the game.
+    private FrameLayout danmakuLayer;
+    private final long[] danmakuFree = new long[3];
+    private int danmakuActive;
+    private final Runnable removeDanmaku = this::removeDanmakuLayer;
 
     GamingOverlay(Context context, Actions actions) {
         Context display = context.createDisplayContext(context.getSystemService(DisplayManager.class).getDisplay(0));
@@ -91,8 +101,9 @@ final class GamingOverlay {
     }
     void hide() {
         visible = false; captureHidden = false;
-        closePanel(); unlock(); remove(handle); remove(hud);
-        handle = null; hud = null;
+        handler.removeCallbacks(collapseHandle);
+        closePanel(); unlock(); remove(handle); remove(hud); removeDanmakuLayer();
+        handle = null; hud = null; handleIcon = null; handleArrow = null; handleParams = null;
     }
     void restyle() {
         boolean wasVisible = visible, wasOpen = open;
@@ -143,6 +154,7 @@ final class GamingOverlay {
         GamingWindowBounds bounds=placement(surface,p);
         GamingPrefs.get(c).edit().putFloat(positionKey(surface,"x"),bounds.fractionX(p.x))
                 .putFloat(positionKey(surface,"y"),bounds.fractionY(p.y)).apply();
+        if ("handle".equals(surface) && autohide() && handle != null && p == handleParams) dockHandle(p);
     }
     private void move(String surface, View window, WindowManager.LayoutParams p, int x, int y) {
         if(!window.isAttachedToWindow())return;
@@ -220,12 +232,51 @@ final class GamingOverlay {
         v.setBackground(GamingBoosterUi.glass(c, 0xd90b101b, 16));
         GamingUi.Icon icon = new GamingUi.Icon(c, "gamepad", Color.WHITE);
         v.addView(icon, new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER));
-        v.setContentDescription(c.getString(R.string.gaming_handle_move));
-        v.setFocusable(true); v.setOnClickListener(w -> openPanel());
+        GamingUi.Icon arrow = new GamingUi.Icon(c, "back", Color.WHITE);
+        v.addView(arrow, new FrameLayout.LayoutParams(dp(14), dp(14), Gravity.CENTER));
+        v.setFocusable(true);
+        v.setOnClickListener(w -> { if (handleCollapsed) setHandleCollapsed(false); else openPanel(); });
         WindowManager.LayoutParams p = params(dp(48), dp(48), false);
         restorePosition("handle",p,left()?0f:1f,.5f);
         draggable(v,v,p,"handle",false);
+        handleIcon = icon; handleArrow = arrow; handleParams = p;
+        handleCollapsed = autohide();
+        applyHandleState(v, p);
         wm.addView(v, p); handle = v;
+    }
+    private boolean autohide() { return GamingPrefs.get(c).getBoolean("autohide_handle", true); }
+    /** Sizes the shortcut as an edge arrow or the full button and keeps it docked to its screen edge. */
+    private void applyHandleState(View v, WindowManager.LayoutParams p) {
+        boolean tab = handleCollapsed;
+        boolean onLeft = GamingPrefs.get(c).getFloat(positionKey("handle","x"), left()?0f:1f) < .5f;
+        handleIcon.setVisibility(tab ? View.GONE : View.VISIBLE);
+        handleArrow.setVisibility(tab ? View.VISIBLE : View.GONE);
+        handleArrow.setRotation(onLeft ? 180f : 0f);
+        v.setAlpha(tab ? .75f : 1f);
+        v.setContentDescription(c.getString(tab ? R.string.gaming_handle_show : R.string.gaming_handle_move));
+        p.width = tab ? dp(22) : dp(48);
+        p.height = tab ? dp(44) : dp(48);
+        if (autohide()) {
+            GamingWindowBounds bounds = placement("handle", p);
+            p.x = bounds.fromX(onLeft ? 0f : 1f);
+            p.y = bounds.fromY(GamingPrefs.get(c).getFloat(positionKey("handle","y"), .5f));
+        } else restorePosition("handle",p,left()?0f:1f,.5f);
+        if (v.isAttachedToWindow()) wm.updateViewLayout(v, p);
+    }
+    private void setHandleCollapsed(boolean collapsed) {
+        handler.removeCallbacks(collapseHandle);
+        if (handle == null || handleParams == null) return;
+        handleCollapsed = collapsed && autohide();
+        applyHandleState(handle, handleParams);
+        if (!handleCollapsed && autohide() && !open) handler.postDelayed(collapseHandle, 4000);
+    }
+    /** After a drag, snap the shortcut to the nearest screen edge so the arrow never floats mid-screen. */
+    private void dockHandle(WindowManager.LayoutParams p) {
+        boolean onLeft = GamingPrefs.get(c).getFloat(positionKey("handle","x"), 1f) < .5f;
+        GamingPrefs.get(c).edit().putFloat(positionKey("handle","x"), onLeft ? 0f : 1f).apply();
+        applyHandleState(handle, p);
+        handler.removeCallbacks(collapseHandle);
+        if (!handleCollapsed && !open) handler.postDelayed(collapseHandle, 4000);
     }
     private void buildHud() {
         hud = new GamingBoosterUi.MetricPill(c); hud.setFocusable(true);
@@ -242,6 +293,7 @@ final class GamingOverlay {
     }
     void openPanel() {
         if (!visible || open || captureHidden) return;
+        handler.removeCallbacks(collapseHandle);
         open=true; picker=null;
         GamingPanelLayout bounds = panelSize(GamingPrefs.get(c).getInt(sizeKey("width"),0),
                 GamingPrefs.get(c).getInt(sizeKey("height"),0));
@@ -371,9 +423,8 @@ final class GamingOverlay {
         toolRow(main, third);
         LinearLayout last = GamingUi.row(c);
         tile(last, R.string.gaming_booster_settings, false, () -> { page = 1; showPage(); });
-        // Empty cells retain the same tile width without stretching the last action.
-        last.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1));
-        last.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1));
+        tile(last, R.string.gaming_danmaku, pref("danmaku"), () -> actions.toggle("danmaku"));
+        tile(last, R.string.gaming_autohide_icon, GamingPrefs.get(c).getBoolean("autohide_handle", true), () -> actions.toggle("autohide_handle"));
         toolRow(main, last);
     }
     private void toolRow(LinearLayout main, LinearLayout row) {
@@ -507,6 +558,7 @@ final class GamingOverlay {
         remove(panel); panel=null; panelParams=null; content=null; clearTelemetry();
         if (handle != null) handle.setVisibility(visible && !captureHidden ? View.VISIBLE : View.GONE);
         if (hud != null) hud.setVisibility(visible && !captureHidden ? View.VISIBLE : View.GONE);
+        if (wasOpen && visible && !captureHidden && autohide()) setHandleCollapsed(true);
         if (wasOpen) actions.panelChanged(false);
     }
     void update(String fps, String temperature, String battery, String wifi) {
@@ -543,6 +595,7 @@ final class GamingOverlay {
         if (hidden) closePanel();
         if (handle != null) handle.setVisibility(visible && !hidden ? View.VISIBLE : View.INVISIBLE);
         if (hud != null) hud.setVisibility(visible && !hidden ? View.VISIBLE : View.INVISIBLE);
+        if (hidden) removeDanmakuLayer();
     }
     private void lock() {
         closePanel(); unlock();
@@ -562,6 +615,73 @@ final class GamingOverlay {
         wm.addView(veil, p); touchLock=veil;
     }
     private void unlock() { handler.removeCallbacks(unlock); remove(touchLock); touchLock=null; }
+    /** Shows one scrolling, non-interactive notification line; touches always pass through to the game. */
+    void danmaku(CharSequence label, CharSequence message) {
+        if (!visible || captureHidden || message == null || message.length() == 0) return;
+        if (danmakuLayer == null && !addDanmakuLayer()) return;
+        handler.removeCallbacks(removeDanmaku);
+        long now = android.os.SystemClock.uptimeMillis();
+        int lane = 0;
+        for (int i = 1; i < danmakuFree.length; i++) if (danmakuFree[i] < danmakuFree[lane]) lane = i;
+        long start = Math.max(now, danmakuFree[lane]);
+        if (start - now > 6000 || danmakuActive >= 8) { if (danmakuActive == 0) scheduleDanmakuRemoval(); return; }
+        int screenWidth = wm.getCurrentWindowMetrics().getBounds().width();
+        TextView line = new TextView(c);
+        line.setText(label == null || label.length() == 0 ? message : label + ": " + message);
+        line.setTextColor(Color.WHITE);
+        line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+        line.setSingleLine(true);
+        line.setPadding(dp(12), dp(5), dp(12), dp(5));
+        line.setBackground(GamingBoosterUi.glass(c, 0xc00b101b, 14));
+        line.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        int width = line.getMeasuredWidth();
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width, FrameLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = lane * dp(34);
+        danmakuLayer.addView(line, lp);
+        line.setTranslationX(screenWidth);
+        float pxPerMs = dp(110) / 1000f;
+        danmakuFree[lane] = start + (long) ((width + dp(28)) / pxPerMs);
+        danmakuActive++;
+        line.animate().translationX(-width).setStartDelay(start - now)
+                .setDuration((long) ((screenWidth + width) / pxPerMs))
+                .setInterpolator(new android.view.animation.LinearInterpolator())
+                .withEndAction(() -> danmakuDone(line)).start();
+    }
+    private boolean addDanmakuLayer() {
+        FrameLayout layer = new FrameLayout(c);
+        layer.setClipChildren(true);
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT,
+                dp(34) * danmakuFree.length, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT);
+        p.setTitle("Hecker Game Space danmaku");
+        p.gravity = Gravity.LEFT | Gravity.TOP;
+        p.setFitInsetsTypes(0);
+        p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        Insets bars = wm.getCurrentWindowMetrics().getWindowInsets().getInsetsIgnoringVisibility(
+                WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+        p.y = bars.top + dp(56);
+        try { wm.addView(layer, p); danmakuLayer = layer; return true; }
+        catch (RuntimeException e) { return false; }
+    }
+    private void danmakuDone(View line) {
+        if (danmakuLayer != null) danmakuLayer.removeView(line);
+        if (--danmakuActive <= 0) { danmakuActive = 0; scheduleDanmakuRemoval(); }
+    }
+    private void scheduleDanmakuRemoval() {
+        handler.removeCallbacks(removeDanmaku);
+        handler.postDelayed(removeDanmaku, 1500);
+    }
+    private void removeDanmakuLayer() {
+        handler.removeCallbacks(removeDanmaku);
+        FrameLayout layer = danmakuLayer;
+        danmakuLayer = null; danmakuActive = 0;
+        java.util.Arrays.fill(danmakuFree, 0L);
+        if (layer == null) return;
+        for (int i = 0; i < layer.getChildCount(); i++) layer.getChildAt(i).animate().cancel();
+        remove(layer);
+    }
     private void remove(View view) {
         if (view != null && view.isAttachedToWindow())
             try { wm.removeViewImmediate(view); } catch (IllegalArgumentException ignored) {}

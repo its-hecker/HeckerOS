@@ -154,6 +154,11 @@
     <string name="gaming_floating_menu">Плавающее меню</string>
     <string name="gaming_system_monitor">Монитор системы</string>
     <string name="gaming_booster_settings">Настройки Game Booster</string>
+    <string name="gaming_danmaku">Данмаку</string>
+    <string name="gaming_danmaku_service">Данмаку-уведомления Game Space</string>
+    <string name="gaming_danmaku_access">Разрешите Game Space доступ к уведомлениям для данмаку, затем снова включите «Данмаку».</string>
+    <string name="gaming_autohide_icon">Скрывать значок</string>
+    <string name="gaming_handle_show">Показать кнопку Game Space</string>
     <string name="gaming_bypass">Приостанавливать зарядку по USB во время игры</string>
     <string name="gaming_bypass_off">Выкл.</string>
     <string name="gaming_bypass_on">Вкл.</string>

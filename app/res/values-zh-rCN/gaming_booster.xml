@@ -9,6 +9,11 @@
     <string name="gaming_floating_menu">浮动菜单</string>
     <string name="gaming_system_monitor">系统监视器</string>
     <string name="gaming_booster_settings">游戏助推器设置</string>
+    <string name="gaming_danmaku">弹幕通知</string>
+    <string name="gaming_danmaku_service">游戏空间弹幕通知</string>
+    <string name="gaming_danmaku_access">请允许游戏空间访问通知以显示弹幕，然后重新开启“弹幕通知”。</string>
+    <string name="gaming_autohide_icon">自动隐藏图标</string>
+    <string name="gaming_handle_show">显示游戏空间按钮</string>
     <string name="gaming_bypass">游戏时暂停 USB 充电</string>
     <string name="gaming_bypass_off">关</string>
     <string name="gaming_bypass_on">开</string>
