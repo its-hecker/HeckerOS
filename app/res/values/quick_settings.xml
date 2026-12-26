@@ -2,7 +2,7 @@
 <resources>
     <string name="qs_title">Quick Settings</string>
     <string name="qs_summary">Connectivity cards, circular tiles and separate brightness and volume controls</string>
-    <string name="qs_description">Choose a layout. Use the native tile editor to select and reorder your tiles. Colors follow your wallpaper and system theme.</string>
+    <string name="qs_description">Use the native tile editor to select and reorder your tiles. Colors follow your wallpaper and system theme.</string>
     <string name="qs_classic">One UI style — connectivity cards and circular tiles</string>
     <string name="qs_dashboard">Hecker dashboard — vertical sliders and Suite shortcuts</string>
     <string name="qs_make_it_yours">Make it yours</string>

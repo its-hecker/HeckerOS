@@ -61,28 +61,9 @@ private const val MOTION = "custom(org.hecker.suite/.MotionSenseTileService)"
 private const val FACE = "custom(org.hecker.suite/.FaceUnlockTileService)"
 private val FOOTER = setOf(SUITE, "wallet", "nfc", "controls")
 
+/** HeckerOS ships one Quick Settings layout; the former One UI-style layout was retired. */
 @Composable
-fun heckerCustomizedLayout(): Boolean {
-    val context = LocalContext.current
-    var value by remember(context) {
-        mutableStateOf(Settings.Secure.getIntForUser(context.contentResolver, LAYOUT, 0,
-            ActivityManager.getCurrentUser()) == 1)
-    }
-    DisposableEffect(context) {
-        fun read() { value = Settings.Secure.getIntForUser(context.contentResolver, LAYOUT, 0, ActivityManager.getCurrentUser()) == 1 }
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) = read()
-        }
-        val users = object : BroadcastReceiver() {
-            override fun onReceive(c: Context, i: Intent) = read()
-        }
-        context.contentResolver.registerContentObserver(Settings.Secure.getUriFor(LAYOUT), false, observer, UserHandle.USER_ALL)
-        context.registerReceiver(users, IntentFilter(Intent.ACTION_USER_SWITCHED), Context.RECEIVER_NOT_EXPORTED)
-        read()
-        onDispose { context.contentResolver.unregisterContentObserver(observer); context.unregisterReceiver(users) }
-    }
-    return value
-}
+fun heckerCustomizedLayout(): Boolean = true
 
 /** The native tile editor still owns selection and order. All selected tiles remain reachable. */
 @Composable
