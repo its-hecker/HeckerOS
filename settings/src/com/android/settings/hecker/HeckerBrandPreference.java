@@ -40,8 +40,8 @@ public final class HeckerBrandPreference extends Preference {
         });
     }
     private void suite(boolean about) {
-        Intent intent = new Intent().setClassName("com.android.settings", "org.hecker.suite.SuiteActivity")
-                .putExtra("org.hecker.suite.SHOW_ABOUT", about);
+        Intent intent = new Intent().setClassName("com.android.settings",
+                about ? "org.hecker.suite.SupportActivity" : "org.hecker.suite.SuiteActivity");
         try { getContext().startActivity(intent); }
         catch (android.content.ActivityNotFoundException unavailable) {
             android.widget.Toast.makeText(getContext(), R.string.hecker_suite_unavailable, android.widget.Toast.LENGTH_LONG).show();

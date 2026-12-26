@@ -1,11 +1,12 @@
 <resources>
-    <color name="hecker_background">#F5F2F7</color>
+    <color name="hecker_background">#F1F7F5</color>
     <color name="hecker_card">#FFFFFF</color>
-    <color name="hecker_border">#D8D1DD</color>
-    <color name="hecker_foreground">#211D26</color>
-    <color name="hecker_secondary">#625B69</color>
-    <color name="hecker_accent">#386AB8</color>
-    <color name="hecker_icon_background">#DFEAFE</color>
-    <color name="hecker_button">#E3ECFA</color>
+    <color name="hecker_border">#C3D9D2</color>
+    <color name="hecker_foreground">#0A1A16</color>
+    <color name="hecker_secondary">#46645C</color>
+    <color name="hecker_accent">#00785C</color>
+    <color name="hecker_icon_background">#D3F1E7</color>
+    <color name="hecker_button">#DCF1EA</color>
     <color name="hecker_on_accent">#FFFFFF</color>
+    <color name="hecker_prompt">#8F5300</color>
 </resources>

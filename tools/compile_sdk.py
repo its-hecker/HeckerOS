@@ -162,7 +162,7 @@ def main():
         run("java", "-m", "jdk.compiler/com.sun.tools.javac.Main", "-cp", classpath,
             "-d", output / "settings-ui-classes", output / "generated/org/hecker/suite/R.java",
             *[ROOT / "app/src/org/hecker/suite" / (name + ".java") for name in
-              ("SuiteActivity", "SuiteAbout", "SuiteAnimation", "SuiteGreetings", "Ui")])
+              ("SuiteActivity", "SuiteAbout", "SuiteAnimation", "SuiteGreetings", "SuiteTerminal", "SupportActivity", "Ui")])
     print("Complete app Java compilation with locked system SDK and checked platform declarations,")
     print("Android resource linking and native AIDL permission generation: PASS")
     print("Native Settings dashboard compiles independently of the service package: PASS")

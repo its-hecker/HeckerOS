@@ -7,5 +7,8 @@
         <activity android:name="org.hecker.suite.SuiteActivity"
             android:exported="true" android:label="@string/suite_title"
             android:theme="@style/SuiteTheme" />
+        <activity android:name="org.hecker.suite.SupportActivity"
+            android:exported="false" android:label="@string/support_title"
+            android:theme="@style/SuiteTheme" />
     </application>
 </manifest>

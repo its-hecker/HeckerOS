@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="support_title">Support &amp; community</string>
+    <string name="support_hint">Talk to the community, follow releases, read the source or support development.</string>
+    <string name="lab_section_personalize">personalize</string>
+    <string name="lab_section_hardware">gaming &amp; hardware</string>
+    <string name="lab_section_privacy">privacy &amp; security</string>
+    <string name="lab_section_network">network</string>
+</resources>

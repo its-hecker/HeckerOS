@@ -1,9 +1,9 @@
 <resources>
-    <color name="hecker_background">@android:color/system_surface_container_light</color>
-    <color name="hecker_card">@android:color/system_surface_bright_light</color>
-    <color name="hecker_border">@android:color/system_outline_variant_light</color>
-    <color name="hecker_foreground">@android:color/system_on_surface_light</color>
-    <color name="hecker_secondary">@android:color/system_on_surface_variant_light</color>
-    <color name="hecker_accent">@android:color/system_primary_light</color>
-    <color name="hecker_icon_background">@android:color/system_primary_container_light</color>
+    <color name="hecker_background">#F1F7F5</color>
+    <color name="hecker_card">#FFFFFF</color>
+    <color name="hecker_border">#C3D9D2</color>
+    <color name="hecker_foreground">#0A1A16</color>
+    <color name="hecker_secondary">#46645C</color>
+    <color name="hecker_accent">#00785C</color>
+    <color name="hecker_icon_background">#D3F1E7</color>
 </resources>

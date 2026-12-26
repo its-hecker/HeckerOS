@@ -843,4 +843,10 @@
     <string name="emoji_styles_later">Позже</string>
     <string name="emoji_styles_failed">В этой сборке нельзя изменить стиль эмодзи</string>
     <string name="emoji_styles_stock_summary">Оригинальные эмодзи Android</string>
+    <string name="support_title">Поддержка и сообщество</string>
+    <string name="support_hint">Общайтесь с сообществом, следите за релизами, смотрите исходный код или поддержите разработку.</string>
+    <string name="lab_section_personalize">персонализация</string>
+    <string name="lab_section_hardware">игры и оборудование</string>
+    <string name="lab_section_privacy">конфиденциальность и безопасность</string>
+    <string name="lab_section_network">сеть</string>
 </resources>

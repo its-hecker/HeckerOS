@@ -91,8 +91,8 @@ public final class HeckerAboutPhonePreference extends Preference {
         }
         mCard.findViewById(R.id.hecker_about_support_action).setOnClickListener(view -> {
             try {
-                getContext().startActivity(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://t.me/pixel4seriesupdates/2019")));
+                getContext().startActivity(new Intent().setClassName("com.android.settings",
+                        "org.hecker.suite.SupportActivity"));
             } catch (ActivityNotFoundException | SecurityException unavailable) {
                 android.widget.Toast.makeText(getContext(),
                         R.string.hecker_about_support_unavailable,

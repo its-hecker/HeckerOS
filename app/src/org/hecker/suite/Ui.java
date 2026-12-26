@@ -95,7 +95,7 @@ final class Ui {
         // default TextView colors on our dark cards. Always use our own palette.
         view.setTextColor(activity.getColor(bold || sp >= 17
                 ? R.color.hecker_foreground : R.color.hecker_secondary));
-        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        if (bold) view.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
         view.setPadding(0, dp(activity, 6), 0, dp(activity, 6));
         return view;
     }
@@ -117,10 +117,10 @@ final class Ui {
         int[][] states = { {-android.R.attr.state_enabled},
                 {android.R.attr.state_selected}, {} };
         GradientDrawable shape = new GradientDrawable();
-        shape.setCornerRadius(dp(activity, 18));
+        shape.setCornerRadius(dp(activity, 14));
         shape.setColor(activity.getColor(R.color.hecker_button));
         button.setBackground(new android.graphics.drawable.RippleDrawable(
-                ColorStateList.valueOf(0x337DAAFF), shape, null));
+                ColorStateList.valueOf((activity.getColor(R.color.hecker_accent) & 0x00ffffff) | 0x33000000), shape, null));
         button.setBackgroundTintList(new ColorStateList(states, new int[] {
                 activity.getColor(R.color.hecker_border),
                 activity.getColor(R.color.hecker_accent),
@@ -159,6 +159,29 @@ final class Ui {
         return scroll;
     }
 
+    /** A terminal-style section label, "// name", followed by a hairline. */
+    static LinearLayout section(Activity activity, CharSequence name) {
+        LinearLayout row = new LinearLayout(activity);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(activity, 6), 0, dp(activity, 12));
+        android.text.SpannableString title = new android.text.SpannableString("// " + name);
+        title.setSpan(new android.text.style.ForegroundColorSpan(activity.getColor(R.color.hecker_accent)),
+                0, 2, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        TextView label = new TextView(activity);
+        label.setText(title);
+        label.setTextSize(13);
+        label.setTypeface(Typeface.MONOSPACE);
+        label.setTextColor(activity.getColor(R.color.hecker_secondary));
+        label.setAccessibilityHeading(true);
+        row.addView(label);
+        View line = new View(activity);
+        line.setBackgroundColor(activity.getColor(R.color.hecker_border));
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, dp(activity, 1), 1);
+        size.setMarginStart(dp(activity, 10));
+        row.addView(line, size);
+        return row;
+    }
+
     static LinearLayout card(Activity activity) {
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -168,7 +191,8 @@ final class Ui {
         TypedValue value = new TypedValue();
         activity.getTheme().resolveAttribute(android.R.attr.colorBackgroundFloating, value, true);
         background.setColor(activity.getColor(R.color.hecker_card));
-        background.setCornerRadius(dp(activity, 26));
+        background.setCornerRadius(dp(activity, 18));
+        background.setStroke(dp(activity, 1), activity.getColor(R.color.hecker_border));
         card.setBackground(background);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
