@@ -97,6 +97,8 @@
     <string name="about_copy">复制</string>
     <string name="about_copy_address">复制 %1$s</string>
     <string name="about_link_unavailable">请安装浏览器或 Telegram 以打开链接。</string>
+    <string name="about_supporters">社区支持者</string>
+    <string name="about_supporters_summary">感谢每一位为构建服务器提供赞助、帮助 HeckerOS 持续运行的朋友。</string>
     <string name="about_credits">基于开源项目构建</string>
     <string name="about_credits_body">基于 PixelOS 和 AOSP。Hecker 启动器源于 RisingOS Revived 的 Ortus Launcher，并包含 LineageOS、crDroid、Lawnchair 等项目的贡献。原始动态感应移植由 Dirty Unicorns 和 Aswin 完成。沙盒功能改编自 AxionOS 和 Infinity-X；AirPods 支持由 LibrePods 提供。源码保留原始许可证与贡献者署名。</string>
     <string name="qs_title">快捷设置</string>

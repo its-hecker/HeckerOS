@@ -6,7 +6,13 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -51,10 +57,64 @@ final class SuiteAbout {
                 ? android.view.View.GONE : android.view.View.VISIBLE));
         page.addView(support);
         page.addView(donations);
+        supporters(activity, page);
         LinearLayout credits = Ui.card(activity);
         credits.addView(Ui.text(activity, activity.getString(R.string.about_credits), 20, true));
         credits.addView(Ui.text(activity, activity.getString(R.string.about_credits_body), 14, false));
         page.addView(credits);
+    }
+
+    private static void supporters(Activity activity, LinearLayout page) {
+        String[] names = activity.getResources().getStringArray(R.array.about_supporters_list);
+        if (names.length == 0) return;
+        LinearLayout card = Ui.card(activity);
+        card.addView(Ui.text(activity, activity.getString(R.string.about_supporters), 20, true));
+        card.addView(Ui.text(activity, activity.getString(R.string.about_supporters_summary), 14, false));
+        View divider = new View(activity);
+        divider.setBackgroundColor(activity.getColor(R.color.hecker_border));
+        LinearLayout.LayoutParams dividerLp = new LinearLayout.LayoutParams(-1, Ui.dp(activity, 1));
+        dividerLp.topMargin = Ui.dp(activity, 8);
+        dividerLp.bottomMargin = Ui.dp(activity, 8);
+        card.addView(divider, dividerLp);
+        // Display supporter names strictly as plain, non-interactive text so they remain private.
+        int badgeSize = Ui.dp(activity, 28);
+        int iconPad = Ui.dp(activity, 6);
+        int rowPadV = Ui.dp(activity, 5);
+        int accent = activity.getColor(R.color.hecker_accent);
+        int badgeColor = activity.getColor(R.color.hecker_icon_background);
+        int ink = activity.getColor(R.color.hecker_foreground);
+        for (String name : names) {
+            LinearLayout row = new LinearLayout(activity);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, rowPadV, 0, rowPadV);
+            ImageView icon = new ImageView(activity);
+            icon.setImageResource(R.drawable.ic_telegram);
+            icon.setImageTintList(ColorStateList.valueOf(accent));
+            icon.setPadding(iconPad, iconPad, iconPad, iconPad);
+            GradientDrawable badge = new GradientDrawable();
+            badge.setShape(GradientDrawable.OVAL);
+            badge.setColor(badgeColor);
+            icon.setBackground(badge);
+            icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(badgeSize, badgeSize);
+            iconLp.setMarginEnd(Ui.dp(activity, 12));
+            row.addView(icon, iconLp);
+            TextView label = new TextView(activity);
+            label.setText(name);
+            label.setTextSize(15);
+            label.setTypeface(Typeface.MONOSPACE);
+            label.setTextColor(ink);
+            label.setAutoLinkMask(0);
+            label.setLinksClickable(false);
+            label.setTextIsSelectable(false);
+            label.setClickable(false);
+            label.setLongClickable(false);
+            label.setFocusable(false);
+            row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
+            card.addView(row);
+        }
+        page.addView(card);
     }
 
     private static void address(Activity activity, LinearLayout page, int title, int value) {

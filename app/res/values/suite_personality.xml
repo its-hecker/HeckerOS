@@ -35,6 +35,17 @@
     <string name="about_copy">Copy</string>
     <string name="about_copy_address">Copy %1$s</string>
     <string name="about_link_unavailable">Install a browser or Telegram to open this link.</string>
+    <string name="about_supporters">Community supporters</string>
+    <string name="about_supporters_summary">Thanks to everyone who donated toward the build server and helped keep HeckerOS going.</string>
+    <string-array name="about_supporters_list" translatable="false">
+        <item>lspdsb</item>
+        <item>PaddyBraun</item>
+        <item>vptrnk</item>
+        <item>vidavitg</item>
+        <item>f5gfrygf</item>
+        <item>wyznet</item>
+        <item>vnxxpotato</item>
+    </string-array>
     <string name="about_credits">Built with open source</string>
     <string name="about_credits_body">PixelOS and AOSP. Hecker\'s Launcher is based on RisingOS Revived\'s Ortus Launcher, with contributions from LineageOS, crDroid, Lawnchair and other upstream projects. Original Motion Sense port by Dirty Unicorns and Aswin. Sandboxed-app restrictions are adapted from AxionOS and Infinity-X. AirPods support is provided by LibrePods. Original licenses and contributor credits are retained in the source.</string>
 </resources>

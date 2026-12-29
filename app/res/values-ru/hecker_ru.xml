@@ -777,6 +777,8 @@
     <string name="about_copy">Копировать</string>
     <string name="about_copy_address">Копировать %1$s</string>
     <string name="about_link_unavailable">Установите браузер или Telegram для открытия ссылки.</string>
+    <string name="about_supporters">Поддержка сообщества</string>
+    <string name="about_supporters_summary">Спасибо всем, кто поддержал сервер сборки и помогает развивать HeckerOS.</string>
     <string name="about_credits">Создано с открытым исходным кодом</string>
     <string name="about_credits_body">PixelOS и AOSP. Hecker Launcher основан на Ortus Launcher проекта RisingOS Revived с вкладом LineageOS, crDroid, Lawnchair и других исходных проектов. Оригинальный порт Motion Sense — Dirty Unicorns и Aswin. Ограничения изоляции приложений адаптированы из AxionOS и Infinity-X. Поддержку AirPods обеспечивает LibrePods. Исходные лицензии и сведения об авторах сохранены в коде.</string>
     <string name="navigate_back">Назад</string>
